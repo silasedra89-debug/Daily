@@ -1,0 +1,203 @@
+<!-- كارت التارجت الشهري -->
+<div class="target-card">
+    <div class="target-header">
+        <h3>🎯 التارجت الشهري:</h3>
+    </div>
+
+    <!-- حاوية الدائرة -->
+    <div class="circle-wrapper">
+        <svg class="progress-ring" width="220" height="220">
+            <!-- تعريف التدرج اللوني للدائرة -->
+            <defs>
+                <linearGradient id="neonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00FF87" />
+                    <stop offset="100%" stop-color="#00E0FF" />
+                </linearGradient>
+            </defs>
+            
+            <!-- الدائرة الخلفية (الغامقة) -->
+            <circle class="ring-bg" cx="110" cy="110" r="90" />
+            
+            <!-- الدائرة المتحركة (النيون) -->
+            <circle class="ring-progress" cx="110" cy="110" r="90" />
+        </svg>
+
+        <!-- النصوص اللي في نص الدائرة -->
+        <div class="circle-text">
+            <span class="percentage" id="percent-text">0%</span>
+            <span class="fraction" id="fraction-text">0 / 80</span>
+        </div>
+    </div>
+
+    <!-- الشريط السفلي (اختياري بس بيكمل شكل التصميم) -->
+    <div class="target-footer">
+        <div class="footer-text">
+            <span>⚡ أقل من 80% • بدون عمولة</span>
+            <span id="footer-percent">0%</span>
+        </div>
+        <div class="slider-bg">
+            <div class="slider-fill" id="slider-fill"></div>
+        </div>
+    </div>
+</div>
+<style>
+    /* ========== تنسيقات الكارت والدائرة ========== */
+    .target-card {
+        background-color: #0b1320; /* لون الخلفية الداكن */
+        border: 1px solid #1a2a3a;
+        border-radius: 20px;
+        padding: 20px;
+        margin: 20px auto;
+        max-width: 350px;
+        font-family: 'Tajawal', sans-serif;
+        direction: rtl;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .target-header h3 {
+        color: #ffffff;
+        font-size: 16px;
+        margin: 0 0 20px 0;
+        font-weight: bold;
+    }
+
+    .circle-wrapper {
+        position: relative;
+        width: 220px;
+        height: 220px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .progress-ring {
+        transform: rotate(-90deg); /* عشان الدائرة تبدأ من فوق */
+    }
+
+    /* الدائرة الخلفية */
+    .ring-bg {
+        fill: none;
+        stroke: #1a2a3a; /* لون رمادي غامق */
+        stroke-width: 12px;
+    }
+
+    /* الدائرة المتحركة */
+    .ring-progress {
+        fill: none;
+        stroke: url(#neonGradient); /* استخدام التدرج اللوني */
+        stroke-width: 12px;
+        stroke-linecap: round; /* أطراف ناعمة */
+        transition: stroke-dashoffset 1s ease-in-out; /* حركة انسيابية */
+        filter: drop-shadow(0 0 8px rgba(0, 255, 135, 0.6)); /* وهج نيون */
+    }
+
+    /* النصوص في النص */
+    .circle-text {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .percentage {
+        font-size: 38px;
+        font-weight: 800;
+        color: #00FF87;
+        text-shadow: 0 0 15px rgba(0, 255, 135, 0.4);
+    }
+
+    .fraction {
+        font-size: 16px;
+        color: #a0aab2;
+        margin-top: 5px;
+        font-weight: bold;
+    }
+
+    /* الشريط السفلي */
+    .target-footer {
+        margin-top: 25px;
+        border-top: 1px solid #1a2a3a;
+        padding-top: 15px;
+    }
+
+    .footer-text {
+        display: flex;
+        justify-content: space-between;
+        color: #a0aab2;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    #footer-percent {
+        color: #00FF87;
+        font-weight: bold;
+    }
+
+    .slider-bg {
+        background-color: #1a2a3a;
+        height: 8px;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .slider-fill {
+        background: linear-gradient(90deg, #00FF87, #00E0FF);
+        height: 100%;
+        width: 0%;
+        border-radius: 10px;
+        transition: width 1s ease-in-out;
+        box-shadow: 0 0 10px rgba(0, 255, 135, 0.5);
+    }
+</style>
+
+<script>
+    // ========== دالة تشغيل وتحديث الدائرة ==========
+    // عشان تغير الأرقام، غير المتغيرات اللي تحت (أو اربطها بالـ API بتاعك)
+    
+    function updateDashboard(achieved, target) {
+        // 1. حساب النسبة المئوية الحقيقية
+        let percentage = (achieved / target) * 100;
+        
+        // 2. الرقم اللي هيظهر في النص (لو عدى 100% هيكمّل عادي)
+        let displayPercent = Math.round(percentage);
+        
+        // 3. النسبة اللي هنحرك بيها الدائرة (بحد أقصى 100% عشان متلفش أكتر من لفة)
+        let visualPercent = Math.min(percentage, 100);
+
+        // --- تحديث النصوص ---
+        document.getElementById('percent-text').innerText = displayPercent + '%';
+        document.getElementById('fraction-text').innerText = achieved + ' / ' + target;
+        document.getElementById('footer-percent').innerText = displayPercent + '%';
+        
+        // تحديث الشريط السفلي
+        let sliderWidth = Math.min(percentage, 100); // الشريط يقف عند 100%
+        document.getElementById('slider-fill').style.width = sliderWidth + '%';
+
+        // --- تحديث حركة الدائرة (SVG Math) ---
+        const circle = document.querySelector('.ring-progress');
+        const radius = circle.r.baseVal.value; // نصف القطر (90)
+        const circumference = 2 * Math.PI * radius; // محيط الدائرة
+
+        // حساب المسافة اللي هنتقصها عشان نعمل الحركة
+        const offset = circumference - (visualPercent / 100) * circumference;
+
+        // تطبيق التعديلات على الـ SVG
+        circle.style.strokeDasharray = `${circumference} ${circumference}`;
+        circle.style.strokeDashoffset = offset;
+    }
+
+    // ==========================================
+    // 🚀 التشغيل: هنا بتحدد الأرقام
+    // ==========================================
+    
+    // المثال بتاعك: محقق 2 من تارجت 80
+    updateDashboard(2, 80); 
+
+    // 💡 للتجربة: لو عايز تشوف شكلها لما تعدي الـ 100% 
+    // شيل علامتين الـ // من السطر اللي تحت ده وعلق اللي فوقه:
+    // updateDashboard(95, 80); 
+</script>
